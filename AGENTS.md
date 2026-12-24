@@ -41,7 +41,7 @@ The runner keeps one session in notebook order, skips `force_markdown` cells, an
 Livebook has no headless runner of its own. The third-party ones (`livebook_test`, LivebookTools) convert the notebook to a single script, which stops at the first error. A few user-guide cells reliably fail once on timing, so those tools would rarely get through a full run. That is why this script exists.
 
 - **The guide deletes everything it creates.** `notebooks/cleanup.livemd` sweeps every resource type in the key's project. It deletes *everything*, so use a test project only. Run it after the guide; anything it finds is a leak.
-- **Model choice:** each cell uses the oldest model that works for its feature today and has no announced shutdown. Check `/v1/models` and OpenAI's deprecations page before changing one.
+- **Model choice:** each cell uses the cheapest current model that works for its feature and has no announced shutdown; the oldest such model is the usual proxy. Check `/v1/models` and OpenAI's deprecations and pricing pages before changing one.
 
 ## Releasing
 
