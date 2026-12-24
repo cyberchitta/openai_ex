@@ -7,6 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 > Note: This changelog was retroactively created (by Claude 3.7 Sonnet using the git MCP plugin) in March 2025 and covers versions from 0.8.0 forward.
 > Earlier versions do not have detailed change records.
 
+## [0.10.1] - 2026-12-24
+
+### Fixed
+- require finch 0.24, which closes a connection after a receive timeout; with finch 0.23 and mint 1.11 or later, a late reply could break the next request on that connection (e926c87)
+
+### Changed
+- updated the locked mint to 1.12.1 and hpax to 1.1.1, for security advisories in mint 1.9.3 and hpax 1.0.4, and finch to 0.24.0 (5140e45)
+- noted in the user guide and the 'FineTuning.Jobs' docs that openai shut down self-serve fine-tuning on 2026-12-15 (885f0a3)
+
 ## [0.10.0] - 2026-10-07
 
 ### BREAKING
