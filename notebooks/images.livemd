@@ -26,7 +26,7 @@ openai =
 Set default parameters for image generation. The GPT image models return base64 image data directly, so there is nothing to download.
 
 ```elixir
-model = "gpt-image-1"
+model = "gpt-image-2.5-flare"
 size = "1024x1024"
 n = 2
 ```
