@@ -89,10 +89,12 @@ defmodule OpenaiEx.HttpSse do
     end
   end
 
-  defp init_stream, do: ""
+  # The text of the unfinished event, with every line ending as "\n", and whether the last chunk ended in "\r".
+  @doc false
+  def init_stream, do: {"", false}
 
   defp create_stream_receiver(ref, timeout) do
-    fn acc when is_binary(acc) ->
+    fn acc = {buffer, _after_cr?} ->
       receive do
         {:chunk, {:data, evt_data}, ^ref} ->
           {events, next_acc} = extract_events(evt_data, acc)
@@ -101,7 +103,7 @@ defmodule OpenaiEx.HttpSse do
         # some 3rd party providers seem to be ending the stream with eof,
         # rather than 2 line terminators. Hopefully those will be fixed and this
         # can be removed in the future
-        {:done, ^ref} when acc == "data: [DONE]" ->
+        {:done, ^ref} when buffer == "data: [DONE]" ->
           Logger.warning("\"data: [DONE]\" should be followed by 2 line terminators")
           {:halt, acc}
 
@@ -136,25 +138,31 @@ defmodule OpenaiEx.HttpSse do
     end
   end
 
-  @double_eol ~r/(\r?\n|\r){2}/
-  @double_eol_eos ~r/(\r?\n|\r){2}$/
+  @doc false
+  def extract_events(chunk, {buffer, after_cr?}) do
+    {data, after_cr?} = normalize_eols(chunk, after_cr?)
+    all_data = buffer <> data
 
-  defp extract_events(evt_data, acc) do
-    all_data = acc <> evt_data
-
-    if Regex.match?(@double_eol, all_data) do
+    if String.contains?(all_data, "\n\n") do
       {remaining, lines} = extract_lines(all_data)
-      events = process_fields(lines)
-      {events, remaining}
+      {process_fields(lines), {remaining, after_cr?}}
     else
-      {[], all_data}
+      {[], {all_data, after_cr?}}
     end
   end
 
+  # A "\r" ends its line at once, so an event is never held back. If a "\n" opens the next chunk, it is
+  # the rest of a "\r\n" and is dropped.
+  defp normalize_eols("", after_cr?), do: {"", after_cr?}
+  defp normalize_eols("\n" <> rest, true), do: normalize_eols(rest, false)
+
+  defp normalize_eols(chunk, _after_cr?) do
+    {String.replace(chunk, ["\r\n", "\r"], "\n"), String.ends_with?(chunk, "\r")}
+  end
+
   defp extract_lines(data) do
-    lines = String.split(data, @double_eol)
-    incomplete_line = !Regex.match?(@double_eol_eos, data)
-    if incomplete_line, do: lines |> List.pop_at(-1), else: {"", lines}
+    lines = String.split(data, "\n\n")
+    if String.ends_with?(data, "\n\n"), do: {"", lines}, else: List.pop_at(lines, -1)
   end
 
   defp process_fields(lines) do
