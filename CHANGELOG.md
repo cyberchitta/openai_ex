@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 - require finch 0.24, which closes a connection after a receive timeout; with finch 0.23 and mint 1.11 or later, a late reply could break the next request on that connection (e926c87)
+- event streams with '\r\n' or '\r' line endings are parsed correctly; their 'event:' lines used to raise a MatchError, and a '\r\n' split across chunks could lose an event (6740191)
 
 ### Changed
 - updated the locked mint to 1.12.1 and hpax to 1.1.1, for security advisories in mint 1.9.3 and hpax 1.0.4, and finch to 0.24.0 (5140e45)
