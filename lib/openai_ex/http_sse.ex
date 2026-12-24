@@ -144,8 +144,8 @@ defmodule OpenaiEx.HttpSse do
     all_data = buffer <> data
 
     if String.contains?(all_data, "\n\n") do
-      {remaining, lines} = extract_lines(all_data)
-      {process_fields(lines), {remaining, after_cr?}}
+      {remaining, events} = split_events(all_data)
+      {Enum.flat_map(events, &parse_event/1), {remaining, after_cr?}}
     else
       {[], {all_data, after_cr?}}
     end
@@ -160,51 +160,30 @@ defmodule OpenaiEx.HttpSse do
     {String.replace(chunk, ["\r\n", "\r"], "\n"), String.ends_with?(chunk, "\r")}
   end
 
-  defp extract_lines(data) do
-    lines = String.split(data, "\n\n")
-    if String.ends_with?(data, "\n\n"), do: {"", lines}, else: List.pop_at(lines, -1)
+  defp split_events(data) do
+    events = String.split(data, "\n\n")
+    if String.ends_with?(data, "\n\n"), do: {"", events}, else: List.pop_at(events, -1)
   end
 
-  defp process_fields(lines) do
-    lines
-    |> Enum.map(&extract_field/1)
-    |> Enum.filter(&data?/1)
-    |> Enum.map(&to_json/1)
-  end
+  # Comments and the "id" and "retry" fields are ignored, and so is an event without data.
+  defp parse_event(text) do
+    fields = text |> String.split("\n") |> Enum.map(&parse_field/1)
+    event = List.last(for {"event", value} <- fields, do: value)
 
-  defp to_json(field) do
-    case field do
-      %{data: data} ->
-        %{data: Jason.decode!(data)}
-
-      %{eventType: value} ->
-        [event_id, data] = String.split(value, "\ndata: ", parts: 2)
-        %{event: event_id, data: Jason.decode!(data)}
+    case for {"data", value} <- fields, do: value do
+      [] -> []
+      ["[DONE]"] -> []
+      data when is_nil(event) -> [%{data: decode_data(data)}]
+      data -> [%{event: event, data: decode_data(data)}]
     end
   end
 
-  defp data?(field) do
-    case field do
-      %{data: "[DONE]"} -> false
-      %{data: _} -> true
-      %{eventType: "done\ndata: [DONE]"} -> false
-      %{eventType: _} -> true
-      _ -> false
-    end
-  end
-
-  defp extract_field(line) do
+  defp parse_field(line) do
     [name | rest] = String.split(line, ":", parts: 2)
-    value = Enum.join(rest, "") |> String.replace_prefix(" ", "")
-
-    case name do
-      "data" -> %{data: value}
-      "event" -> %{eventType: value}
-      "id" -> %{lastEventId: value}
-      "retry" -> %{retry: value}
-      _ -> nil
-    end
+    {name, rest |> Enum.join() |> String.replace_prefix(" ", "")}
   end
+
+  defp decode_data(lines), do: lines |> Enum.join("\n") |> Jason.decode!()
 
   defp extract_error(ref, acc, timeout) do
     receive do

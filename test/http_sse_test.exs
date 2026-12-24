@@ -36,6 +36,27 @@ defmodule OpenaiEx.HttpSseTest do
     end
   end
 
+  test "every line of an event is read, in any order" do
+    for {event, expected} <- [
+          {~s(id: 1\ndata: {"n":1}\n\n), [%{data: %{"n" => 1}}]},
+          {~s(: ping\ndata: {"n":1}\n\n), [%{data: %{"n" => 1}}]},
+          {~s(data: {"n":1}\nid: 1\nretry: 5\n\n), [%{data: %{"n" => 1}}]},
+          {~s(id: 1\nevent: a\nretry: 5\ndata: {"n":1}\n\n), [%{event: "a", data: %{"n" => 1}}]},
+          {~s(data: {"n":1}\nevent: a\n\n), [%{event: "a", data: %{"n" => 1}}]},
+          {~s(event:a\ndata:{"n":1}\n\n), [%{event: "a", data: %{"n" => 1}}]},
+          {~s(data: {"n":\ndata: 1}\n\n), [%{data: %{"n" => 1}}]},
+          {~s(\n\n\ndata: {"n":1}\n\n), [%{data: %{"n" => 1}}]},
+          {~s(: ping\n\n), []},
+          {~s(event: a\n\n), []},
+          {~s(id: 1\ndata: [DONE]\n\n), []}
+        ],
+        eol <- ["\n", "\r\n", "\r"] do
+      text = String.replace(event, "\n", eol)
+      assert {text, parse([text])} == {text, expected}
+      assert {text, parse(for <<b <- text>>, do: <<b>>)} == {text, expected}
+    end
+  end
+
   defp parse(chunks) do
     {events, _} = Enum.flat_map_reduce(chunks, HttpSse.init_stream(), &HttpSse.extract_events/2)
     events
