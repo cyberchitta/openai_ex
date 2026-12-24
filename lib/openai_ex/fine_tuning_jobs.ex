@@ -1,6 +1,10 @@
 defmodule OpenaiEx.FineTuning.Jobs do
   @moduledoc """
   This module provides an implementation of the OpenAI fine-tuning job API. The API reference can be found at https://platform.openai.com/docs/api-reference/fine-tuning.
+
+  OpenAI shut down self-serve fine-tuning on December 15, 2026, and these endpoints now return 410 from OpenAI. Existing fine-tuned models can still be used for inference until their base model shuts down. See OpenAI's [deprecation notice](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning).
+
+  The module remains in the library for other providers that serve the same endpoints, through `OpenaiEx.with_base_url/2`.
   """
   alias OpenaiEx.Http
 
