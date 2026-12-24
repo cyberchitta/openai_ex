@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - updated the locked mint to 1.12.1 and hpax to 1.1.1, for security advisories in mint 1.9.3 and hpax 1.0.4, and finch to 0.24.0 (5140e45)
 - noted in the user guide and the 'FineTuning.Jobs' docs that openai shut down self-serve fine-tuning on 2026-12-15 (885f0a3)
 - replaced the user guide's evals section with a note that openai shut down the evals api on 2026-11-30, and removed evals from the cleanup notebook (3b0f9ec)
-- moved the image kino app to 'gpt-image-2.5-flare', after openai shut down 'gpt-image-1' on 2026-10-23 (fb8fabc)
+- moved the image kino app to 'gpt-image-2.5-flare' at low quality, after openai shut down 'gpt-image-1' on 2026-10-23 (fb8fabc, 3582f91)
 - bumped the livebook dev container image to 0.19.13, which includes security fixes (0835f83)
 
 ## [0.10.0] - 2026-10-07
