@@ -36,7 +36,7 @@ defmodule OpenaiEx.MixProject do
 
   defp deps do
     [
-      {:finch, "~> 0.21"},
+      {:finch, "~> 0.24"},
       {:jason, "~> 1.4"},
       {:multipart, "~> 0.6"},
       {:ex_doc, ">= 0.0.0", only: :docs},
