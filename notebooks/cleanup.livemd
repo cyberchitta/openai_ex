@@ -50,12 +50,6 @@ alias OpenaiEx.Beta.Agents
 }
 ```
 
-## Evals cleanup
-
-```elixir
-sweep.(fn -> OpenaiEx.Evals.list(openai, %{limit: 100}) end, &OpenaiEx.Evals.delete(openai, &1))
-```
-
 ## Containers cleanup
 
 Containers created by the Responses code interpreter tool stay listed as `expired` until they are deleted.
@@ -94,7 +88,6 @@ for {name, list} <- [
       agent_sessions: fn -> Agents.Sessions.list(openai) end,
       agents: fn -> Agents.list(openai) end,
       vaults: fn -> Agents.Vaults.list(openai) end,
-      evals: fn -> OpenaiEx.Evals.list(openai) end,
       containers: fn -> OpenaiEx.Containers.list(openai) end,
       vector_stores: fn -> OpenaiEx.VectorStores.list(openai) end,
       files: fn -> OpenaiEx.Files.list(openai) end,
