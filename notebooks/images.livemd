@@ -28,6 +28,7 @@ Set default parameters for image generation. The GPT image models return base64 
 ```elixir
 model = "gpt-image-2.5-flare"
 size = "1024x1024"
+quality = "low"
 n = 2
 ```
 
@@ -48,7 +49,8 @@ Kino.listen(form, fn %{data: %{text: prompt}} ->
       model: model,
       prompt: prompt,
       n: n,
-      size: size
+      size: size,
+      quality: quality
     })
     #   |> IO.inspect()
     |> Map.get("data")
