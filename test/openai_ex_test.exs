@@ -4,6 +4,7 @@ defmodule OpenaiExTest do
   doctest OpenaiEx.Completion
   doctest OpenaiEx.ChatMessage
   doctest OpenaiEx.Embeddings
+  doctest OpenaiEx.Images.Edit
   doctest OpenaiEx.Images.Generate
   doctest OpenaiEx.Moderations
   doctest OpenaiEx.Decisions

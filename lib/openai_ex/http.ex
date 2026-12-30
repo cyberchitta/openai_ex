@@ -46,11 +46,6 @@ defmodule OpenaiEx.Http do
               inner_acc |> add_text_field("#{k}[]", item)
             end)
 
-          map when is_map(map) and not is_struct(map) ->
-            Enum.reduce(map, acc, fn {sub, item}, inner_acc ->
-              inner_acc |> add_text_field("#{k}[#{sub}]", item)
-            end)
-
           _ ->
             acc |> add_text_field(k, v)
         end
@@ -68,6 +63,12 @@ defmodule OpenaiEx.Http do
         _ ->
           acc |> Multipart.add_part(to_file_field_part(k, v))
       end
+    end)
+  end
+
+  defp add_text_field(acc, name, map) when is_map(map) and not is_struct(map) do
+    Enum.reduce(map, acc, fn {sub, item}, inner_acc ->
+      inner_acc |> add_text_field("#{name}[#{sub}]", item)
     end)
   end
 

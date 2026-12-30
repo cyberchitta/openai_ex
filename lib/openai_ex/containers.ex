@@ -52,7 +52,7 @@ defmodule OpenaiEx.Containers do
   end
 
   def list(openai = %OpenaiEx{}, params \\ %{}) do
-    query_params = params |> Map.take(OpenaiEx.list_query_fields())
+    query_params = params |> Map.take([:name | OpenaiEx.list_query_fields()])
     openai |> Http.get(ep_url(), query_params)
   end
 

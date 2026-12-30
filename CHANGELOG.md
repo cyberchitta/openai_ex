@@ -7,6 +7,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 > Note: This changelog was retroactively created (by Claude 3.7 Sonnet using the git MCP plugin) in March 2025 and covers versions from 0.8.0 forward.
 > Earlier versions do not have detailed change records.
 
+## [Unreleased]
+
+### Feat
+- added 'background_options', 'image' and 'storage_routing' to responses endpoint
+- added 'image', 'reasoning', 'safety_identifier' and 'tools' to responses 'compact', and 'access_programs' to 'input_tokens'
+- added 'complexity', 'frame_count', 'frame_duration_ms', 'safety_identifier' and 'svg' to image generation and edits
+- added 'encrypted_edit_state', 'images', 'markup', 'moderation', 'previous_request_id' and 'store' to image edits; an edit without an uploaded 'image' is sent as json
+- added 'access_programs', 'expires_after', 'prompt_cache_options', 'review' and 'spend_control' to agent sessions, with 'events' and 'stream_options' on create and 'vault_ids' on update
+- added 'default_environment' and 'experimental' to agents
+- added 'prompt_cache_key' and 'prompt_cache_options' to decisions, 'safety_identifier' to conversations, and 'seed' and 'stream_options' to completions
+- added 'include' to the response input item and conversation item lists, 'name' to the container list, and 'metadata' to the agent session, vault and credential lists
+
+### Changed
+- multipart maps are encoded at any depth, as 'k[sub][subsub]'; a nested map used to raise
+
 ## [0.10.1] - 2026-12-24
 
 ### Fixed

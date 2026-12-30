@@ -7,6 +7,8 @@ defmodule OpenaiEx.Decisions do
   @api_fields [
     :input,
     :model,
+    :prompt_cache_key,
+    :prompt_cache_options,
     :questions,
     :safety_identifier
   ]

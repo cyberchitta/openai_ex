@@ -52,7 +52,7 @@ defmodule OpenaiEx.Beta.Agents.Vaults.Credentials do
   def list(openai = %OpenaiEx{}, vault_id, params \\ %{}) do
     openai
     |> OpenaiEx.with_agents_beta()
-    |> Http.get(ep_url(vault_id), params |> Map.take([:after, :limit, :order, :status]))
+    |> Http.get(ep_url(vault_id), params |> Map.take([:after, :limit, :order, :metadata, :status]))
   end
 
   def delete!(openai = %OpenaiEx{}, vault_id, credential_id) do

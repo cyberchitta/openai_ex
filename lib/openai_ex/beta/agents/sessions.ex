@@ -6,16 +6,29 @@ defmodule OpenaiEx.Beta.Agents.Sessions do
 
   @create_fields [
     :environment,
+    :access_programs,
     :agent,
     :agent_id,
+    :events,
+    :expires_after,
     :input,
     :metadata,
+    :prompt_cache_options,
+    :review,
+    :spend_control,
+    :stream_options,
     :vault_ids
   ]
 
   @update_fields [
+    :access_programs,
     :agent,
-    :metadata
+    :expires_after,
+    :metadata,
+    :prompt_cache_options,
+    :review,
+    :spend_control,
+    :vault_ids
   ]
 
   @doc """
@@ -79,7 +92,9 @@ defmodule OpenaiEx.Beta.Agents.Sessions do
   end
 
   def list(openai = %OpenaiEx{}, params \\ %{}) do
-    openai |> OpenaiEx.with_agents_beta() |> Http.get(ep_url(), params |> Map.take([:after, :limit, :order, :agent_id]))
+    openai
+    |> OpenaiEx.with_agents_beta()
+    |> Http.get(ep_url(), params |> Map.take([:after, :limit, :order, :agent_id, :metadata]))
   end
 
   def delete!(openai = %OpenaiEx{}, session_id) do

@@ -9,10 +9,12 @@ defmodule OpenaiEx.Responses do
     :model,
     :access_programs,
     :background,
+    :background_options,
     :comparison_response_id,
     :context_management,
     :conversation,
     :cyber,
+    :image,
     :include,
     :input,
     :instructions,
@@ -30,6 +32,7 @@ defmodule OpenaiEx.Responses do
     :reasoning,
     :safety_identifier,
     :service_tier,
+    :storage_routing,
     :store,
     :stream_options,
     :temperature,
@@ -44,17 +47,22 @@ defmodule OpenaiEx.Responses do
 
   @compact_fields [
     :model,
+    :image,
     :input,
     :instructions,
     :previous_response_id,
     :prompt_cache_key,
     :prompt_cache_options,
     :prompt_cache_retention,
-    :service_tier
+    :reasoning,
+    :safety_identifier,
+    :service_tier,
+    :tools
   ]
 
   @input_tokens_fields [
     :model,
+    :access_programs,
     :conversation,
     :input,
     :instructions,
@@ -186,7 +194,7 @@ defmodule OpenaiEx.Responses do
       opts
       |> Keyword.drop([:response_id])
       |> Enum.into(%{})
-      |> Map.take(OpenaiEx.list_query_fields())
+      |> Map.take([:include | OpenaiEx.list_query_fields()])
 
     openai |> Http.get(ep_url(response_id, "input_items"), p)
   end

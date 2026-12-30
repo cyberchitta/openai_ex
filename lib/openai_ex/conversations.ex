@@ -7,7 +7,8 @@ defmodule OpenaiEx.Conversations do
 
   @api_fields [
     :metadata,
-    :items
+    :items,
+    :safety_identifier
   ]
 
   defp ep_url(conversation_id \\ nil) do

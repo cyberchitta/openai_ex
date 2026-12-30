@@ -6,6 +6,9 @@ defmodule OpenaiEx.Images.Generate do
   @api_fields [
     :prompt,
     :background,
+    :complexity,
+    :frame_count,
+    :frame_duration_ms,
     :model,
     :moderation,
     :n,
@@ -14,8 +17,10 @@ defmodule OpenaiEx.Images.Generate do
     :partial_images,
     :quality,
     :response_format,
+    :safety_identifier,
     :size,
     :style,
+    :svg,
     :user
   ]
 

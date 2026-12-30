@@ -67,7 +67,7 @@ defmodule OpenaiEx.ConversationItems do
   end
 
   def list(openai = %OpenaiEx{}, conversation_id, params \\ %{}) do
-    query_params = params |> Map.take(OpenaiEx.list_query_fields())
+    query_params = params |> Map.take([:include | OpenaiEx.list_query_fields()])
     openai |> Http.get(ep_url(conversation_id), query_params)
   end
 

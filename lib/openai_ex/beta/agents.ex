@@ -6,6 +6,8 @@ defmodule OpenaiEx.Beta.Agents do
 
   @create_fields [
     :model,
+    :default_environment,
+    :experimental,
     :instructions,
     :metadata,
     :multi_agent,
@@ -17,6 +19,8 @@ defmodule OpenaiEx.Beta.Agents do
   ]
 
   @update_fields [
+    :default_environment,
+    :experimental,
     :instructions,
     :metadata,
     :model,
