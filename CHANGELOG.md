@@ -7,20 +7,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 > Note: This changelog was retroactively created (by Claude 3.7 Sonnet using the git MCP plugin) in March 2025 and covers versions from 0.8.0 forward.
 > Earlier versions do not have detailed change records.
 
-## [Unreleased]
+## [0.10.2] - 2026-12-30
 
 ### Feat
-- added 'background_options', 'image' and 'storage_routing' to responses endpoint
-- added 'image', 'reasoning', 'safety_identifier' and 'tools' to responses 'compact', and 'access_programs' to 'input_tokens'
-- added 'complexity', 'frame_count', 'frame_duration_ms', 'safety_identifier' and 'svg' to image generation and edits
-- added 'encrypted_edit_state', 'images', 'markup', 'moderation', 'previous_request_id' and 'store' to image edits; an edit without an uploaded 'image' is sent as json
-- added 'access_programs', 'expires_after', 'prompt_cache_options', 'review' and 'spend_control' to agent sessions, with 'events' and 'stream_options' on create and 'vault_ids' on update
-- added 'default_environment' and 'experimental' to agents
-- added 'prompt_cache_key' and 'prompt_cache_options' to decisions, 'safety_identifier' to conversations, and 'seed' and 'stream_options' to completions
-- added 'include' to the response input item and conversation item lists, 'name' to the container list, and 'metadata' to the agent session, vault and credential lists
+- added 'background_options', 'image' and 'storage_routing' to responses endpoint (dc4b387)
+- added 'image', 'reasoning', 'safety_identifier' and 'tools' to responses 'compact', and 'access_programs' to 'input_tokens' (dc4b387)
+- added 'complexity', 'frame_count', 'frame_duration_ms', 'safety_identifier' and 'svg' to image generation and edits (dc4b387)
+- added 'encrypted_edit_state', 'images', 'markup', 'moderation', 'previous_request_id' and 'store' to image edits; an edit without an uploaded 'image' is sent as json (dc4b387)
+- added 'access_programs', 'expires_after', 'prompt_cache_options', 'review' and 'spend_control' to agent sessions, with 'events' and 'stream_options' on create and 'vault_ids' on update (dc4b387)
+- added 'default_environment' and 'experimental' to agents (dc4b387)
+- added 'prompt_cache_key' and 'prompt_cache_options' to decisions, 'safety_identifier' to conversations, and 'seed' and 'stream_options' to completions (dc4b387)
+- added 'include' to the response input item and conversation item lists, 'name' to the container list, and 'metadata' to the agent session, vault and credential lists (dc4b387)
 
 ### Changed
-- multipart maps are encoded at any depth, as 'k[sub][subsub]'; a nested map used to raise
+- multipart maps are encoded at any depth, as 'k[sub][subsub]'; a nested map used to raise (dc4b387)
+- updated the locked mint to 1.12.2, for a security advisory in mint 1.12.1 (cd32b82)
+- moved the user guide, the orderbot notebooks and the sample batch file from 'gpt-4o-mini' to 'gpt-6-luna', before openai shuts down 'gpt-4o-mini' on 2027-01-14 (98ab7ab)
+- noted in the user guide and the 'Audio.Speech' docs that openai's text-to-speech models shut down on 2027-01-06 (98ab7ab)
 
 ## [0.10.1] - 2026-12-24
 
