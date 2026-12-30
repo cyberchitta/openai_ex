@@ -690,7 +690,7 @@ end)
 
 ### Streaming with Tool Calling
 
-Streaming also works when using tools.  The stream will include events related to tool usage, such as `response.output_item.added` when a tool call is initiated and `response.output_tool_call.*` events for the tool call's progress and results.
+Streaming also works when using tools.  The stream will include events related to tool usage, such as `response.output_item.added` when a tool call is initiated and events for the tool call's progress, whose names depend on the tool.
 
 Here's an example using the built-in `web_search` tool, demonstrating how to handle tool-related events in the stream:
 
@@ -735,30 +735,14 @@ stream.body_stream
     %{data: data, event: "response.completed"} ->
       IO.puts("\nResponse Completed: #{inspect(data)}")
 
-     %{data: data, event: "response.output_tool_call.started"} ->
-      IO.puts("Tool Call Started: #{inspect(data)}")
+    %{data: data, event: "response.web_search_call.in_progress"} ->
+      IO.puts("Web Search In Progress: #{inspect(data)}")
 
-    %{data: data, event: "response.output_tool_call.in_progress"} ->
-      IO.puts("Tool Call In Progress: #{inspect(data)}")
+    %{data: data, event: "response.web_search_call.searching"} ->
+      IO.puts("Web Search Searching: #{inspect(data)}")
 
-    %{data: data, event: "response.output_tool_call.completed"} ->
-      IO.puts("Tool Call Completed: #{inspect(data)}")
-
-    %{data: data, event: "response.output_tool_call.failed"} ->
-      IO.puts("Tool Call Failed: #{inspect(data)}")
-
-    %{
-      data: %{
-        "index" => index,
-        "id" => id,
-        "type" => type,
-        "web_search" => %{"query" => query}
-      },
-      event: "response.output_tool_call.delta"
-    } ->
-      IO.puts(
-        "Tool Call Delta (index=#{index}, id=#{id}, type=#{type}, query=#{query})"
-      )
+    %{data: data, event: "response.web_search_call.completed"} ->
+      IO.puts("Web Search Completed: #{inspect(data)}")
 
     other ->
       # Handle other event types.
@@ -767,7 +751,7 @@ stream.body_stream
 end)
 ```
 
-This example shows how to handle `response.output_tool_call.*` events to track the progress of tool calls within the stream, specifically for the `web_search` tool.
+This example shows how to handle `response.web_search_call.*` events to track the progress of a web search within the stream.
 
 ### Retrieve a Response
 
