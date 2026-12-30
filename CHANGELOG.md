@@ -19,6 +19,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - added 'prompt_cache_key' and 'prompt_cache_options' to decisions, 'safety_identifier' to conversations, and 'seed' and 'stream_options' to completions (dc4b387)
 - added 'include' to the response input item and conversation item lists, 'name' to the container list, and 'metadata' to the agent session, vault and credential lists (dc4b387)
 
+### Fixed
+- the user guide's web search example handles the 'response.web_search_call.*' events that the api sends; it matched event names that never arrive (812d61e)
+
 ### Changed
 - multipart maps are encoded at any depth, as 'k[sub][subsub]'; a nested map used to raise (dc4b387)
 - updated the locked mint to 1.12.2, for a security advisory in mint 1.12.1 (cd32b82)
