@@ -1,6 +1,10 @@
 defmodule OpenaiEx.Audio.Speech do
   @moduledoc """
   This module provides an implementation of the OpenAI audio speech API. The API reference can be found at https://platform.openai.com/docs/api-reference/audio/createSpeech.
+
+  OpenAI's text-to-speech models shut down on January 6, 2027, and the replacement it lists does not run on this endpoint. See OpenAI's [deprecations page](https://developers.openai.com/api/docs/deprecations).
+
+  The module remains in the library for other providers that serve the same endpoint, through `OpenaiEx.with_base_url/2`.
   """
   alias OpenaiEx.Http
 

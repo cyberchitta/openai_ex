@@ -40,7 +40,8 @@ defmodule OpenaiEx.Notebooks.DlaiOrderbot do
   def create_chat_req(args = [_ | _]) do
     args
     |> Enum.into(%{
-      model: "gpt-4o-mini",
+      model: "gpt-6-luna",
+      reasoning_effort: "none",
       temperature: 0
     })
     |> Chat.Completions.new()

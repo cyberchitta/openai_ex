@@ -239,7 +239,7 @@ openai |> Models.list()
 To retrieve information about a specific model, use the [`Model.retrieve()`](https://platform.openai.com/docs/api-reference/models/retrieve) function:
 
 ```elixir
-openai |> Models.retrieve("gpt-4o-mini")
+openai |> Models.retrieve("gpt-6-luna")
 ```
 
 For more information on using models, see the [OpenAI API Models reference](https://platform.openai.com/docs/api-reference/models).
@@ -255,7 +255,7 @@ alias OpenaiEx.MsgContent
 
 chat_req =
   Chat.Completions.new(
-    model: "gpt-4o-mini",
+    model: "gpt-6-luna",
     messages: [
       ChatMessage.user(
         "Give me some background on the elixir language. Why was it created? What is it used for? What distinguishes it from other languages? How popular is it?"
@@ -359,9 +359,10 @@ end
 
 # Usage
 chat_req = Chat.Completions.new(
-  model: "gpt-4o-mini",
+  model: "gpt-6-luna",
   messages: [ChatMessage.user("Tell me a short story about a brave knight")],
-  max_tokens: 500
+  reasoning_effort: "none",
+  max_completion_tokens: 500
 )
 
 # Use the OpenaiEx struct with custom stream timeout
@@ -390,7 +391,7 @@ For more information on generating chat completions, see the [OpenAI API Chat Co
 
 In OpenAI's `ChatCompletion` endpoint, you can use the function calling feature to call a custom function and pass its result as part of the conversation. Here's an example of how to use the function calling feature:
 
-First, we set up the function specification and completion request. The function specification defines the name, description, and parameters of the function we want to call. In this example, we define a function called `get_current_weather` that takes a `location` parameter and an optional `unit` parameter. The completion request includes the function specification, the conversation history, and the model we want to use.
+First, we set up the function specification and completion request. The function specification defines the name, description, and parameters of the function we want to call. In this example, we define a function called `get_current_weather` that takes a `location` parameter and an optional `unit` parameter. The completion request includes the function specification, the conversation history, and the model we want to use. `gpt-6-luna` supports function calling in `ChatCompletion` only with `reasoning_effort` set to `"none"`.
 
 ```elixir
 tool_spec =
@@ -423,8 +424,9 @@ rev_msgs = [
 
 fn_req =
   Chat.Completions.new(
-    model: "gpt-4o-mini",
+    model: "gpt-6-luna",
     messages: rev_msgs |> Enum.reverse(),
+    reasoning_effort: "none",
     tools: [tool_spec],
     tool_choice: "auto"
   )
@@ -478,8 +480,9 @@ latest_msgs = [
 
 fn_req_2 =
   Chat.Completions.new(
-    model: "gpt-4o-mini",
-    messages: latest_msgs |> Enum.reverse()
+    model: "gpt-6-luna",
+    messages: latest_msgs |> Enum.reverse(),
+    reasoning_effort: "none"
   )
 
 {:ok, fn_response_2} = openai |> Chat.Completions.create(fn_req_2)
@@ -498,7 +501,7 @@ To store a chat completion, include `store: true` in your request:
 ```elixir
 stored_chat_req =
   Chat.Completions.new(
-    model: "gpt-4o-mini",
+    model: "gpt-6-luna",
     messages: [
       ChatMessage.user("Explain quantum computing briefly")
     ],
@@ -538,7 +541,7 @@ You can filter by metadata, model, or use pagination parameters:
 ```elixir
 {:ok, filtered_completions} = openai |> Chat.Completions.list(
   metadata: %{project: "research"},
-  model: "gpt-4o-mini",
+  model: "gpt-6-luna",
   limit: 10,
   order: "desc"
 )
@@ -581,7 +584,7 @@ First, a simple example with a single prompt:
 
 ```elixir
 response_req = %{
-  model: "gpt-4o-mini",
+  model: "gpt-6-luna",
   input: "Explain the theory of relativity.",
   store: true # Optional: Enables state management
 }
@@ -593,7 +596,7 @@ Next, a multi-turn example using `ChatMessage` structs:
 
 ```elixir
 response_req2 = %{
-  model: "gpt-4o-mini",
+  model: "gpt-6-luna",
   input: [
     ChatMessage.user("What is the capital of France?"),
     ChatMessage.assistant("Paris."),
@@ -613,7 +616,7 @@ Here's a simple example that prints each event:
 
 ```elixir
 streaming_req = %{
-  model: "gpt-4o-mini",
+  model: "gpt-6-luna",
   input: "Tell me a 300 word story about a cat.",
   store: true  # Streaming works with or without storing the response
 }
@@ -631,7 +634,7 @@ Here's a more detailed example that demonstrates how to handle different event t
 
 ```elixir
 streaming_req = %{
-  model: "gpt-4o-mini",
+  model: "gpt-6-luna",
   input: "Tell me a 500 word story about a cat.",
   store: true  # Streaming works with or without storing the response
 }
@@ -689,13 +692,13 @@ end)
 
 Streaming also works when using tools.  The stream will include events related to tool usage, such as `response.output_item.added` when a tool call is initiated and `response.output_tool_call.*` events for the tool call's progress and results.
 
-Here's an example using the built-in `web_search_preview` tool, demonstrating how to handle tool-related events in the stream:
+Here's an example using the built-in `web_search` tool, demonstrating how to handle tool-related events in the stream:
 
 ```elixir
 streaming_req_with_tool = %{
-  model: "gpt-4o-mini",
+  model: "gpt-6-luna",
   input: "What's the latest news on the James Webb Telescope?",
-  tools: [%{type: "web_search_preview"}],
+  tools: [%{type: "web_search"}],
   store: true
 }
 
@@ -749,7 +752,7 @@ stream.body_stream
         "index" => index,
         "id" => id,
         "type" => type,
-        "web_search_preview" => %{"query" => query}
+        "web_search" => %{"query" => query}
       },
       event: "response.output_tool_call.delta"
     } ->
@@ -764,7 +767,7 @@ stream.body_stream
 end)
 ```
 
-This example shows how to handle `response.output_tool_call.*` events to track the progress of tool calls within the stream, specifically for the `web_search_preview` tool.
+This example shows how to handle `response.output_tool_call.*` events to track the progress of tool calls within the stream, specifically for the `web_search` tool.
 
 ### Retrieve a Response
 
@@ -819,7 +822,7 @@ Responses created with `background: true` run asynchronously. Use [`Responses.ca
 
 ```elixir
 background_req = %{
-  model: "gpt-4o-mini",
+  model: "gpt-6-luna",
   input: "Write a detailed 2000 word essay on the history of computing.",
   background: true,
   store: true
@@ -846,7 +849,7 @@ This is the explicit counterpart to the `context_management` parameter on `creat
 
 ```elixir
 %{
-  model: "gpt-4o-mini",
+  model: "gpt-6-luna",
   input: input,
   context_management: [%{type: "compaction", compact_threshold: 200_000}]
 }
@@ -856,7 +859,7 @@ Compaction targets long-running conversations on newer models, so this call may 
 
 ```elixir
 compact_req = %{
-  model: "gpt-4o-mini",
+  model: "gpt-6-luna",
   previous_response_id: response_id
 }
 
@@ -869,7 +872,7 @@ Use [`Responses.input_tokens()`](https://platform.openai.com/docs/api-reference/
 
 ```elixir
 input_tokens_req = %{
-  model: "gpt-4o-mini",
+  model: "gpt-6-luna",
   input: "How many input tokens does this prompt consume?"
 }
 
@@ -1353,31 +1356,7 @@ alias OpenaiEx.Audio
 
 ### Create speech
 
-<!-- livebook:{"break_markdown":true} -->
-
-For text to speech, we create an `Audio.Speech` request structure as follows
-
-```elixir
-speech_req =
-  Audio.Speech.new(
-    model: "tts-1",
-    voice: "alloy",
-    input: "The quick brown fox jumped over the lazy dog",
-    response_format: "mp3"
-  )
-```
-
-We then call the [`Audio.Speech.create()`](https://platform.openai.com/docs/api-reference/audio/createSpeech) function to create the audio response
-
-```elixir
-{:ok, speech_response} = openai |> Audio.Speech.create(speech_req)
-```
-
-We can play the response using the `Kino` Audio widget.
-
-```elixir
-speech_response |> Kino.Audio.new(:mp3)
-```
+**OpenAI has no model left for this endpoint.** Its text-to-speech models (`tts-1`, `tts-1-hd` and `gpt-4o-mini-tts`) [shut down](https://developers.openai.com/api/docs/deprecations) on January 6, 2027, and the replacement OpenAI lists, `gpt-realtime-2.1-mini`, does not run on `/v1/audio/speech`. `OpenaiEx.Audio.Speech` remains in the library for other providers that serve the same endpoint, through `OpenaiEx.with_base_url()`.
 
 ### Create transcription
 
